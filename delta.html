@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Quiz – bli med!</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #6c2bd9;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    text-align: center;
+    padding: 24px;
+    overflow: hidden;
+  }
+  .kort {
+    width: 100%;
+    max-width: 440px;
+  }
+
+  /* ---------- Trinn 1: lokkesiden (ser ut som en vanlig quiz) ---------- */
+  #lokk .logo {
+    font-size: 54px;
+    margin-bottom: 8px;
+  }
+  #lokk h1 {
+    font-size: 30px;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+  #lokk p.under {
+    font-size: 17px;
+    opacity: 0.85;
+    margin-bottom: 34px;
+  }
+  .pin {
+    background: rgba(255,255,255,0.14);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: inline-block;
+    font-size: 15px;
+    margin-bottom: 30px;
+  }
+  .pin b { font-size: 24px; letter-spacing: 3px; }
+  button.start {
+    width: 100%;
+    padding: 18px;
+    font-size: 19px;
+    font-weight: 700;
+    color: #6c2bd9;
+    background: #fff;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.18);
+  }
+  button.start:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,0.18); }
+  .vilkar { font-size: 12px; opacity: 0.7; margin-top: 18px; line-height: 1.5; }
+
+  /* ---------- Trinn 2: mens vi kobler til ---------- */
+  #laster { display: none; }
+  #laster .spinner {
+    width: 54px; height: 54px;
+    border: 5px solid rgba(255,255,255,0.25);
+    border-top-color: #fff;
+    border-radius: 50%;
+    margin: 0 auto 24px;
+    animation: snurr 0.9s linear infinite;
+  }
+  @keyframes snurr { to { transform: rotate(360deg); } }
+  #laster p { font-size: 18px; }
+
+  /* ---------- Trinn 3: avsløringen ---------- */
+  #avslor { display: none; }
+  body.avslort { background: #11131a; }
+  #avslor .emoji { font-size: 60px; margin-bottom: 10px; }
+  #avslor h1 { font-size: 30px; color: #ff5a5f; margin-bottom: 16px; }
+  #avslor .bilde {
+    width: 180px; height: 180px;
+    object-fit: cover;
+    border-radius: 16px;
+    border: 3px solid #ff5a5f;
+    margin: 6px auto 20px;
+    display: block;
+  }
+  #avslor p {
+    font-size: 16px;
+    line-height: 1.6;
+    opacity: 0.92;
+    margin-bottom: 14px;
+    text-align: left;
+  }
+  #avslor .punkt {
+    background: rgba(255,90,95,0.12);
+    border-left: 3px solid #ff5a5f;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 15px;
+    line-height: 1.55;
+    text-align: left;
+  }
+
+  /* Skjult arbeidsvideo/lerret */
+  video, canvas { display: none; }
+</style>
+</head>
+<body>
+
+  <!-- TRINN 1 – lokkesiden -->
+  <div class="kort" id="lokk">
+    <div class="logo">🎉</div>
+    <h1>Bli med i quizen!</h1>
+    <p class="under">Kurs-quiz · 10 spørsmål · premie til vinneren</p>
+    <div class="pin">Spill-PIN: <b>48 21 07</b></div>
+    <button class="start" id="startKnapp">Start quiz</button>
+    <p class="vilkar">Trykk «Start» for å bli med. Du kan bli bedt om kamera-tilgang for å lese spillkoden.</p>
+  </div>
+
+  <!-- TRINN 2 – «kobler til» -->
+  <div class="kort" id="laster">
+    <div class="spinner"></div>
+    <p>Kobler deg til quizen …</p>
+  </div>
+
+  <!-- TRINN 3 – avsløringen -->
+  <div class="kort" id="avslor">
+    <div class="emoji">📸</div>
+    <h1>Gotcha!</h1>
+    <img class="bilde" id="dittBilde" alt="Bildet som nettopp ble tatt">
+    <p>Du trodde du skulle bli med i en quiz. I stedet scannet du en QR-kode fra en ukjent side, trykket «Start» og ga kamera-tilgang. Da tok siden et bilde av deg og sendte det opp på storskjermen.</p>
+    <div class="punkt">
+      <b>Dette er en ufarlig demo.</b> Men en svindler kunne gjort akkurat det samme – og mye verre. Regelen: <b>scann aldri en QR-kode du ikke stoler på, og gi aldri tilgang til kamera, mikrofon eller innlogging på en side du ikke kjenner.</b>
+    </div>
+  </div>
+
+  <!-- Arbeidselementer (vises ikke) -->
+  <video id="video" playsinline muted></video>
+  <canvas id="canvas"></canvas>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  // ⬇️ LIM INN DIN EGEN FIREBASE-KONFIG HER ⬇️
+  const firebaseConfig = {
+    apiKey: "AIzaSyAgGtnkELes-bMBNjI9fMt80fiGzZuhHAU",
+    authDomain: "svindel-qr-demo.firebaseapp.com",
+    databaseURL: "https://svindel-qr-demo-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "svindel-qr-demo",
+    storageBucket: "svindel-qr-demo.firebasestorage.app",
+    messagingSenderId: "350724657470",
+    appId: "1:350724657470:web:25b1f069f4f3268c451c6f"
+  };
+  // ⬆️ LIM INN DIN EGEN FIREBASE-KONFIG HER ⬆️
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const lokk   = document.getElementById("lokk");
+  const laster = document.getElementById("laster");
+  const avslor = document.getElementById("avslor");
+  const video  = document.getElementById("video");
+  const canvas = document.getElementById("canvas");
+  const ctx    = canvas.getContext("2d");
+
+  let stream = null;
+
+  document.getElementById("startKnapp").addEventListener("click", start);
+
+  async function start() {
+    lokk.style.display = "none";
+    laster.style.display = "block";
+
+    try {
+      // Bruk frontkameraet (selfie) – det peker mot den som holder telefonen
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user" },
+        audio: false
+      });
+      video.srcObject = stream;
+      await video.play();
+
+      // Vent til kameraet har mål, og gi litt tid til at lyset stiller seg inn
+      await klarVideo();
+      await pause(700);
+
+      // Tegn et bilde fra videoen til lerretet og krymp det
+      const bredde = 480;
+      const hoyde = Math.round(video.videoHeight / video.videoWidth * bredde) || 640;
+      canvas.width = bredde;
+      canvas.height = hoyde;
+      ctx.drawImage(video, 0, 0, bredde, hoyde);
+      const bildeData = canvas.toDataURL("image/jpeg", 0.6);
+
+      // Last bildet opp til storskjermen
+      await push(ref(db, "bilder"), { bilde: bildeData, tid: Date.now() });
+
+      stoppKamera();
+      visAvsloring(bildeData);
+
+    } catch (e) {
+      // Kamera ble blokkert eller noe gikk galt – også en fin læringsstund
+      stoppKamera();
+      visBlokkert();
+    }
+  }
+
+  function klarVideo() {
+    return new Promise(res => {
+      if (video.videoWidth) return res();
+      video.addEventListener("loadedmetadata", () => res(), { once: true });
+    });
+  }
+  function pause(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  function stoppKamera() {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null;
+  }
+
+  function visAvsloring(bildeData) {
+    laster.style.display = "none";
+    document.getElementById("dittBilde").src = bildeData;
+    document.body.classList.add("avslort");
+    avslor.style.display = "block";
+  }
+
+  function visBlokkert() {
+    laster.style.display = "none";
+    document.body.classList.add("avslort");
+    document.getElementById("dittBilde").style.display = "none";
+    avslor.querySelector("h1").textContent = "Bra jobba!";
+    avslor.querySelector(".emoji").textContent = "✋";
+    avslor.querySelector("p").textContent =
+      "Du stoppet kameraet – akkurat det man bør gjøre. Men mange trykker «Tillat» på en ukjent side uten å tenke seg om.";
+    avslor.querySelector(".punkt").innerHTML =
+      "<b>Dette er en ufarlig demo.</b> Regelen: scann aldri en QR-kode du ikke stoler på, og gi aldri kamera-, mikrofon- eller innloggingstilgang til en side du ikke kjenner.";
+    avslor.style.display = "block";
+  }
+</script>
+</body>
+</html>
