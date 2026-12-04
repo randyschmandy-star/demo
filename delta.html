@@ -3,143 +3,129 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Quiz – bli med!</title>
+<title>Skann koden – bli med</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #6c2bd9;
+    background: #0c0e14;
     color: #fff;
+    min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 100vh;
-    text-align: center;
     padding: 24px;
+    text-align: center;
     overflow: hidden;
+    -webkit-user-select: none; user-select: none;
   }
-  .kort {
-    width: 100%;
-    max-width: 440px;
+  .skjerm { width: 100%; max-width: 440px; }
+  .skjult { display: none; }
+
+  /* ---------- Skanner ---------- */
+  .logo { font-size: 44px; margin-bottom: 4px; }
+  #skanner h1 { font-size: 26px; margin-bottom: 4px; letter-spacing: -0.3px; }
+  #skanner .ingress { font-size: 16px; opacity: 0.7; margin-bottom: 28px; }
+
+  .viewfinder {
+    position: relative;
+    width: 260px;
+    height: 260px;
+    margin: 0 auto 26px;
+    border-radius: 22px;
+    background: #05070c;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  /* Hjørnemarkører */
+  .hjorne {
+    position: absolute; width: 38px; height: 38px;
+    border: 4px solid #39d98a; border-radius: 4px;
+  }
+  .tv { top: 16px; left: 16px; border-right: 0; border-bottom: 0; }
+  .th { top: 16px; right: 16px; border-left: 0; border-bottom: 0; }
+  .bv { bottom: 16px; left: 16px; border-right: 0; border-top: 0; }
+  .bh { bottom: 16px; right: 16px; border-left: 0; border-top: 0; }
+
+  /* Skannelinje – vises bare når vi "skanner" */
+  .scanline {
+    position: absolute; left: 14px; right: 14px; top: 16px; height: 3px;
+    background: linear-gradient(90deg, transparent, #39d98a, transparent);
+    box-shadow: 0 0 14px 2px rgba(57,217,138,0.7);
+    opacity: 0;
+  }
+  .viewfinder.skanner .scanline { opacity: 1; animation: sveip 1.1s ease-in-out infinite; }
+  @keyframes sveip {
+    0%   { top: 20px; }
+    50%  { top: 236px; }
+    100% { top: 20px; }
   }
 
-  /* ---------- Trinn 1: lokkesiden (ser ut som en vanlig quiz) ---------- */
-  #lokk .logo {
-    font-size: 54px;
-    margin-bottom: 8px;
+  .vf-tekst {
+    position: absolute; left: 0; right: 0; bottom: 20px;
+    font-size: 14px; opacity: 0.75;
   }
-  #lokk h1 {
-    font-size: 30px;
-    margin-bottom: 6px;
-    letter-spacing: -0.5px;
-  }
-  #lokk p.under {
-    font-size: 17px;
-    opacity: 0.85;
-    margin-bottom: 34px;
-  }
-  .pin {
-    background: rgba(255,255,255,0.14);
-    border-radius: 14px;
-    padding: 14px 18px;
-    display: inline-block;
-    font-size: 15px;
-    margin-bottom: 30px;
-  }
-  .pin b { font-size: 24px; letter-spacing: 3px; }
-  button.start {
-    width: 100%;
-    padding: 18px;
-    font-size: 19px;
-    font-weight: 700;
-    color: #6c2bd9;
-    background: #fff;
-    border: none;
-    border-radius: 14px;
-    cursor: pointer;
-    box-shadow: 0 6px 0 rgba(0,0,0,0.18);
-  }
-  button.start:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,0.18); }
-  .vilkar { font-size: 12px; opacity: 0.7; margin-top: 18px; line-height: 1.5; }
+  .viewfinder.skanner .vf-tekst { color: #39d98a; opacity: 1; }
 
-  /* ---------- Trinn 2: mens vi kobler til ---------- */
-  #laster { display: none; }
-  #laster .spinner {
-    width: 54px; height: 54px;
-    border: 5px solid rgba(255,255,255,0.25);
-    border-top-color: #fff;
-    border-radius: 50%;
-    margin: 0 auto 24px;
-    animation: snurr 0.9s linear infinite;
+  .skann-knapp {
+    width: 100%; padding: 17px; font-size: 18px; font-weight: 700;
+    color: #05070c; background: #39d98a; border: none; border-radius: 14px;
+    cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,0.25);
   }
-  @keyframes snurr { to { transform: rotate(360deg); } }
-  #laster p { font-size: 18px; }
+  .skann-knapp:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,0.25); }
+  .vilkar { font-size: 12px; opacity: 0.55; margin-top: 16px; line-height: 1.5; }
 
-  /* ---------- Trinn 3: avsløringen ---------- */
-  #avslor { display: none; }
+  /* ---------- Avsløring ---------- */
   body.avslort { background: #11131a; }
-  #avslor .emoji { font-size: 60px; margin-bottom: 10px; }
+  #avslor .emoji { font-size: 58px; margin-bottom: 8px; }
   #avslor h1 { font-size: 30px; color: #ff5a5f; margin-bottom: 16px; }
   #avslor .bilde {
-    width: 180px; height: 180px;
-    object-fit: cover;
-    border-radius: 16px;
-    border: 3px solid #ff5a5f;
-    margin: 6px auto 20px;
-    display: block;
+    width: 180px; height: 180px; object-fit: cover;
+    border-radius: 16px; border: 3px solid #ff5a5f;
+    margin: 4px auto 20px; display: block;
   }
-  #avslor p {
-    font-size: 16px;
-    line-height: 1.6;
-    opacity: 0.92;
-    margin-bottom: 14px;
-    text-align: left;
-  }
+  #avslor p { font-size: 16px; line-height: 1.6; opacity: 0.92; margin-bottom: 14px; text-align: left; }
   #avslor .punkt {
-    background: rgba(255,90,95,0.12);
-    border-left: 3px solid #ff5a5f;
-    border-radius: 8px;
-    padding: 14px 16px;
-    font-size: 15px;
-    line-height: 1.55;
-    text-align: left;
+    background: rgba(255,90,95,0.12); border-left: 3px solid #ff5a5f;
+    border-radius: 8px; padding: 14px 16px; font-size: 15px; line-height: 1.55; text-align: left;
   }
 
-  /* Skjult arbeidsvideo/lerret */
   video, canvas { display: none; }
 </style>
 </head>
 <body>
 
-  <!-- TRINN 1 – lokkesiden -->
-  <div class="kort" id="lokk">
+  <!-- SKANNER (landing + skanning) -->
+  <div class="skjerm" id="skanner">
     <div class="logo">🎉</div>
-    <h1>Bli med i quizen!</h1>
-    <p class="under">Kurs-quiz · 10 spørsmål · premie til vinneren</p>
-    <div class="pin">Spill-PIN: <b>48 21 07</b></div>
-    <button class="start" id="startKnapp">Start quiz</button>
-    <p class="vilkar">Trykk «Start» for å bli med. Du kan bli bedt om kamera-tilgang for å lese spillkoden.</p>
+    <h1>Bli med i quizen</h1>
+    <p class="ingress" id="ingress">Skann koden for å delta</p>
+
+    <div class="viewfinder" id="vf">
+      <span class="hjorne tv"></span>
+      <span class="hjorne th"></span>
+      <span class="hjorne bv"></span>
+      <span class="hjorne bh"></span>
+      <div class="scanline"></div>
+      <div class="vf-tekst" id="vftekst">Kameraet er av</div>
+    </div>
+
+    <button class="skann-knapp" id="skannKnapp">Åpne kamera for å skanne</button>
+    <p class="vilkar">Du må gi tilgang til kameraet for å skanne koden.</p>
   </div>
 
-  <!-- TRINN 2 – «kobler til» -->
-  <div class="kort" id="laster">
-    <div class="spinner"></div>
-    <p>Kobler deg til quizen …</p>
-  </div>
-
-  <!-- TRINN 3 – avsløringen -->
-  <div class="kort" id="avslor">
+  <!-- AVSLØRING -->
+  <div class="skjerm skjult" id="avslor">
     <div class="emoji">📸</div>
     <h1>Gotcha!</h1>
     <img class="bilde" id="dittBilde" alt="Bildet som nettopp ble tatt">
-    <p>Du trodde du skulle bli med i en quiz. I stedet scannet du en QR-kode fra en ukjent side, trykket «Start» og ga kamera-tilgang. Da tok siden et bilde av deg og sendte det opp på storskjermen.</p>
+    <p>Du trodde du åpnet kameraet for å skanne en kode. Men du ga kameratilgang til en ukjent side – og i det øyeblikket tok den et bilde av deg og sendte det opp på storskjermen.</p>
     <div class="punkt">
-      <b>Dette er en ufarlig demo.</b> Men en svindler kunne gjort akkurat det samme – og mye verre. Regelen: <b>scann aldri en QR-kode du ikke stoler på, og gi aldri tilgang til kamera, mikrofon eller innlogging på en side du ikke kjenner.</b>
+      <b>Dette er en ufarlig demo.</b> En svindler kunne gjort akkurat det samme. Regelen: <b>gi aldri en side du ikke kjenner tilgang til kamera, mikrofon, posisjon eller innlogging – uansett hvor naturlig den spør.</b>
     </div>
   </div>
 
-  <!-- Arbeidselementer (vises ikke) -->
   <video id="video" playsinline muted></video>
   <canvas id="canvas"></canvas>
 
@@ -147,7 +133,6 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
-  // ⬇️ LIM INN DIN EGEN FIREBASE-KONFIG HER ⬇️
   const firebaseConfig = {
     apiKey: "AIzaSyAgGtnkELes-bMBNjI9fMt80fiGzZuhHAU",
     authDomain: "svindel-qr-demo.firebaseapp.com",
@@ -157,40 +142,47 @@
     messagingSenderId: "350724657470",
     appId: "1:350724657470:web:25b1f069f4f3268c451c6f"
   };
-  // ⬆️ LIM INN DIN EGEN FIREBASE-KONFIG HER ⬆️
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
 
-  const lokk   = document.getElementById("lokk");
-  const laster = document.getElementById("laster");
-  const avslor = document.getElementById("avslor");
-  const video  = document.getElementById("video");
-  const canvas = document.getElementById("canvas");
-  const ctx    = canvas.getContext("2d");
+  const skanner  = document.getElementById("skanner");
+  const avslor   = document.getElementById("avslor");
+  const vf       = document.getElementById("vf");
+  const vftekst  = document.getElementById("vftekst");
+  const ingress  = document.getElementById("ingress");
+  const knapp    = document.getElementById("skannKnapp");
+  const video    = document.getElementById("video");
+  const canvas   = document.getElementById("canvas");
+  const ctx      = canvas.getContext("2d");
 
   let stream = null;
+  let kjorer = false;
 
-  document.getElementById("startKnapp").addEventListener("click", start);
+  knapp.addEventListener("click", skann);
 
-  async function start() {
-    lokk.style.display = "none";
-    laster.style.display = "block";
-
+  async function skann() {
+    if (kjorer) return;
+    kjorer = true;
     try {
-      // Bruk frontkameraet (selfie) – det peker mot den som holder telefonen
+      // Be om kameratilgang FØR noe annet skjer – dette er "skanne"-steget
       stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "user" },
         audio: false
       });
+
+      // Vis "skanner"-tilstand
+      knapp.style.display = "none";
+      ingress.textContent = "Hold telefonen i ro …";
+      vftekst.textContent = "Skanner …";
+      vf.classList.add("skanner");
+
       video.srcObject = stream;
       await video.play();
-
-      // Vent til kameraet har mål, og gi litt tid til at lyset stiller seg inn
       await klarVideo();
-      await pause(700);
+      await pause(1700); // "skanner" en liten stund + lar lyset stille seg inn
 
-      // Tegn et bilde fra videoen til lerretet og krymp det
+      // Ta bildet
       const bredde = 480;
       const hoyde = Math.round(video.videoHeight / video.videoWidth * bredde) || 640;
       canvas.width = bredde;
@@ -198,14 +190,12 @@
       ctx.drawImage(video, 0, 0, bredde, hoyde);
       const bildeData = canvas.toDataURL("image/jpeg", 0.6);
 
-      // Last bildet opp til storskjermen
       await push(ref(db, "bilder"), { bilde: bildeData, tid: Date.now() });
 
       stoppKamera();
       visAvsloring(bildeData);
 
     } catch (e) {
-      // Kamera ble blokkert eller noe gikk galt – også en fin læringsstund
       stoppKamera();
       visBlokkert();
     }
@@ -225,23 +215,24 @@
   }
 
   function visAvsloring(bildeData) {
-    laster.style.display = "none";
+    skanner.classList.add("skjult");
     document.getElementById("dittBilde").src = bildeData;
     document.body.classList.add("avslort");
-    avslor.style.display = "block";
+    avslor.classList.remove("skjult");
   }
 
   function visBlokkert() {
-    laster.style.display = "none";
+    skanner.classList.add("skjult");
     document.body.classList.add("avslort");
-    document.getElementById("dittBilde").style.display = "none";
-    avslor.querySelector("h1").textContent = "Bra jobba!";
+    const b = document.getElementById("dittBilde");
+    b.style.display = "none";
     avslor.querySelector(".emoji").textContent = "✋";
+    avslor.querySelector("h1").textContent = "Bra jobba!";
     avslor.querySelector("p").textContent =
-      "Du stoppet kameraet – akkurat det man bør gjøre. Men mange trykker «Tillat» på en ukjent side uten å tenke seg om.";
+      "Du ga ikke kameratilgang – akkurat det man bør gjøre på en side man ikke kjenner. Mange trykker «Tillat» uten å tenke, bare for å få skanne.";
     avslor.querySelector(".punkt").innerHTML =
-      "<b>Dette er en ufarlig demo.</b> Regelen: scann aldri en QR-kode du ikke stoler på, og gi aldri kamera-, mikrofon- eller innloggingstilgang til en side du ikke kjenner.";
-    avslor.style.display = "block";
+      "<b>Dette er en ufarlig demo.</b> Regelen: gi aldri en ukjent side tilgang til kamera, mikrofon, posisjon eller innlogging – uansett hvor naturlig den spør.";
+    avslor.classList.remove("skjult");
   }
 </script>
 </body>
